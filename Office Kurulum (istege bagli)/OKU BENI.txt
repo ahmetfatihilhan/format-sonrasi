@@ -1,0 +1,28 @@
+﻿OFFICE KURULUMU
+
+Office'i Microsoft'un kendi sunucusundan indirip Türkçe kurar.
+Etkinleştirme YAPMAZ, ürün anahtarı içermez. Kendi hesabın ya da
+kendi anahtarın gerekir.
+
+NASIL KURULUR
+1. Zip'e sağ tıkla, "Tümünü ayıkla" de.
+2. Lisansın hangi sürüm içinse o dosyaya çift tıkla.
+3. Windows sorunca yayımcı Microsoft Corporation ise Evet'e bas.
+4. BİTTİ yazınca Word'ü aç, hesabınla giriş yap ya da anahtarını gir
+   (Dosya > Hesap > Ürün Anahtarını Değiştir).
+
+HANGİSİ
+- Microsoft 365: aboneliği olan için.
+- Office 2024 Ev: Word, Excel, PowerPoint.
+- Office 2024 Ev ve Is: bunlar + Outlook, iş yerinde de kullanılır.
+- Office 2024 Pro Plus: bunlar + Access.
+- Office 2024 LTSC Pro Plus: kurumlara verilen toplu lisans sürümü.
+  Normal Office 2024 anahtarı bunda, LTSC anahtarı diğerlerinde çalışmaz.
+- Office 2021: desteği Ekim 2026'da bitti, güvenlik güncellemesi almaz.
+  Sadece 2021 anahtarın varsa kur.
+
+BİL
+- Aynı anda tek Office kurulur. Başka Office varsa kurulum başlamaz,
+  önce Ayarlar > Uygulamalar bölümünden kaldır.
+- En az 10 GB boş yer ve internet gerekir.
+- Bu paketin Microsoft ile bağlantısı yoktur.
