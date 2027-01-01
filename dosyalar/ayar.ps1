@@ -9,6 +9,9 @@ $adv = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
 $tema = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
 $simgeler = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel' # 0 = shown
 $baslat = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Start'
+# Official policies for the taskbar widgets, Windows 11 and 10. Newer Windows may refuse the write; Set-Oge then leaves it to the person.
+$oge11 = 'HKLM:\SOFTWARE\Policies\Microsoft\Dsh'
+$oge10 = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Feeds'
 $ayarlar = @(
     @('Aramada internet kapalı', 'HKCU:\Software\Policies\Microsoft\Windows\Explorer', 'DisableSearchBoxSuggestions', 'DWord', 1),
     @('Kısayol okları kapalı', 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons', '29', 'String', "$okSimge,0"),
@@ -23,9 +26,15 @@ $ayarlar = @(
     @('', $adv, 'IconsOnly', 'DWord', 0),
     @('', 'HKCU:\Software\Microsoft\Windows\DWM', 'EnableAeroPeek', 'DWord', 0),
     @('Saydamlık kapalı', $tema, 'EnableTransparency', 'DWord', 0),
+    @('Koyu tema açık', $tema, 'AppsUseLightTheme', 'DWord', 0),
+    @('', $tema, 'SystemUsesLightTheme', 'DWord', 0),
     @('Oyun modu açık', 'HKCU:\Software\Microsoft\GameBar', 'AutoGameModeEnabled', 'DWord', 1),
     @('GPU zamanlaması açık', 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', 'HwSchMode', 'DWord', 2),
     @('Görev çubuğunda sağ tıkla "Görevi sonlandır" açık', "$adv\TaskbarDeveloperSettings", 'TaskbarEndTask', 'DWord', 1),
+    @('Görev çubuğunda arama kutusu görünür', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Search', 'SearchboxTaskbarMode', 'DWord', 2),
+    @('Görev çubuğu solda', $adv, 'TaskbarAl', 'DWord', 0),
+    @('Görev çubuğunda pencere öğeleri (hava durumu, haberler) kapalı', $oge11, 'AllowNewsAndInterests', 'DWord', 0),
+    @('Görev çubuğunda haberler ve hava durumu kapalı', $oge10, 'EnableFeeds', 'DWord', 0),
     @('Masaüstünde Bu Bilgisayar, kullanıcı klasörü, Geri Dönüşüm Kutusu ve Denetim Masası', $simgeler, '{20D04FE0-3AEA-1069-A2D8-08002B30309D}', 'DWord', 0),
     @('', $simgeler, '{59031a47-3f72-44a7-89c5-5595fe6b30ee}', 'DWord', 0),
     @('', $simgeler, '{645FF040-5081-101B-9F08-00AA002F954E}', 'DWord', 0),
@@ -69,6 +78,9 @@ function Get-Deger($yol, $ad) {
     @{ var = $false }
 }
 function Set-Deger($yol, $ad, $tur, $deger) {
+    # Windows protects some values against scripts; one that is already right needs no write.
+    $v = Get-Deger $yol $ad
+    if ($v.var -and $v.tur -eq $tur -and "$($v.deger)" -eq "$deger") { return }
     if (-not (Test-Path -LiteralPath $yol)) { New-Item -Path $yol -Force | Out-Null }
     if ($tur -eq 'Binary') { $deger = [byte[]]$deger }
     New-ItemProperty -LiteralPath $yol -Name $ad -PropertyType $tur -Value $deger -Force | Out-Null
@@ -109,6 +121,76 @@ function Set-EkranHz($ekran, [int]$hz) {
     if ([EkranHz]::Hz($ekran) -eq $hz) { return "zaten $hz Hz" }
     $k = [EkranHz]::Ayarla($ekran, $hz, $false)
     if ($k -notin 0, 1) { throw "$hz Hz kabul edilmedi (kod $k)" }; "$hz Hz"
+}
+# Ultimate Performance drops power saving, so it is for desktops only. Windows hides it; the package adds its own copy.
+$nihaiAsil = 'e9a42b02-d5df-448d-aa00-03f14749eb61'
+$nihaiBizim = '5f0a3c1e-7b42-4d19-9c55-2e8d6a1b7f30'
+function Test-Laptop {
+    (Get-CimInstance Win32_ComputerSystem).PCSystemType -eq 2 -or
+    [bool](@((Get-CimInstance Win32_SystemEnclosure).ChassisTypes) | Where-Object { $_ -in 8, 9, 10, 14, 30, 31, 32 })
+}
+function Get-AktifPlan { [regex]::Match("$(powercfg /getactivescheme)", '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}').Value }
+function Get-Planlar { powercfg /list | ForEach-Object { if ($_ -match '([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\s+\((.+)\)') { [pscustomobject]@{ no = $Matches[1]; ad = $Matches[2] } } } }
+function Set-Nihai {
+    $plan = Get-Planlar | Where-Object { $_.no -in $nihaiAsil, $nihaiBizim -or $_.ad -in 'Nihai Performans', 'Ultimate Performance' }
+    $aktif = Get-AktifPlan
+    if (@($plan.no) -contains $aktif) { return 'zaten açık' }
+    $no = @($plan.no)[0]
+    if (-not $no) {
+        powercfg /duplicatescheme $nihaiAsil $nihaiBizim | Out-Null
+        if ($LASTEXITCODE -ne 0) { return 'bu bilgisayar desteklemiyor, geçildi' }
+        $no = $nihaiBizim
+    }
+    powercfg /setactive $no | Out-Null
+    if ((Get-AktifPlan) -ne $no) { if ($no -eq $nihaiBizim) { powercfg /delete $no | Out-Null }; return 'bu bilgisayar desteklemiyor, geçildi' }
+    'açıldı'
+}
+# Screen off, sleep and hibernate timers of a plan, plugged in. 0 = never.
+$sureler = @{
+    ekran = @('7516b95f-f776-4464-8c53-06167f40cc99', '3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e')
+    uyku  = @('238c9fa8-0aad-41ed-83f4-97be242c8f20', '29f6c1db-86da-48c5-9fdb-f2b67b1f44da')
+    hazirda = @('238c9fa8-0aad-41ed-83f4-97be242c8f20', '9d7815a6-7ee4-497e-8888-515a05f02364')
+}
+# The last two hex numbers of the query are the plugged-in and battery values, in every language.
+function Get-Sure($plan, $s) { $h = [regex]::Matches("$(powercfg /query $plan $s[0] $s[1])", '0x[0-9a-fA-F]{8}'); if ($h.Count -ge 2) { [Convert]::ToInt64($h[$h.Count - 2].Value, 16) } }
+function Set-Sure($plan, $s, $saniye) { powercfg /setacvalueindex $plan $s[0] $s[1] $saniye | Out-Null; if ((Get-Sure $plan $s) -ne $saniye) { throw 'güç planı kabul etmedi' } }
+function Set-Uyanik {
+    $plan = Get-AktifPlan
+    foreach ($ad in 'ekran', 'uyku', 'hazirda') {
+        $eski = Get-Sure $plan $sureler[$ad]
+        if (-not $eski) { continue } # already never, or not available on this computer
+        $y = Get-Content $yedekDosya -Raw -Encoding UTF8 | ConvertFrom-Json
+        # The package's own plan is deleted on undo, so its timers need no backup.
+        if ($plan -ne $nihaiBizim -and $y.kayit.id -notcontains "SURE|$plan|$ad") { $y.kayit = @($y.kayit) + [pscustomobject]@{ id = "SURE|$plan|$ad"; var = $true; tur = 'Sure'; deger = $eski }; Save-Yedek $y }
+        Set-Sure $plan $sureler[$ad] 0
+    }
+    powercfg /setactive $plan | Out-Null
+}
+function Restore-Plan($eski) {
+    if (@((Get-Planlar).no) -notcontains $eski) { $eski = '381b4222-f694-41f0-9685-ff5bb260df2e' } # Balanced
+    powercfg /setactive $eski | Out-Null
+    if ((Get-AktifPlan) -ne $eski) { throw 'eski güç planına dönülemedi' }
+    if ($eski -ne $nihaiBizim -and @((Get-Planlar).no) -contains $nihaiBizim) { powercfg /delete $nihaiBizim | Out-Null }
+}
+# Auto-hide is one bit inside a binary value that also holds the taskbar position; only that bit changes.
+$cubuk = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3'
+function Get-Gizle { $b = (Get-Deger $cubuk 'Settings').deger; if ($b -and $b.Length -gt 8) { [int]($b[8] -band 1) } }
+function Set-Gizle([int]$gizle) {
+    $b = [byte[]](Get-Deger $cubuk 'Settings').deger
+    if (-not $b -or $b.Length -le 8) { return 'kayıt yok, geçildi' }
+    $b[8] = ($b[8] -band 0xFE) -bor $gizle
+    Set-Deger $cubuk 'Settings' 'Binary' $b
+}
+function Set-Oge($a) {
+    if ((Get-Deger $a[1] $a[2]).deger -eq 0 -or (Get-Deger $adv 'TaskbarDa').deger -eq 0) { return 'zaten kapalı' }
+    if ($a[1] -eq $oge11 -and -not (Get-AppxPackage -Name MicrosoftWindows.Client.WebExperience)) { return 'bu bilgisayarda yok, geçildi' }
+    try { Set-Deger $a[1] $a[2] $a[3] $a[4] } catch { $script:elle = $a[1]; 'Windows bunu sana bırakıyor, en sonda tek tıkla kapatacaksın' }
+}
+function Show-Elle {
+    if ($elle -eq $oge11) {
+        Write-Host "`nSON ADIM: Açılan sayfada `"Pencere öğeleri`"ni kapat. Hava durumu ve haberler gider." -ForegroundColor Cyan
+        Start-Process explorer.exe 'ms-settings:taskbar'
+    } elseif ($elle) { Write-Host "`nSON ADIM: Görev çubuğuna sağ tıkla, `"Haberler ve ilgi alanları`"ndan kapat." -ForegroundColor Cyan }
 }
 function Save-Yedek($y) { [IO.File]::WriteAllText($yedekDosya, ($y | ConvertTo-Json -Depth 6), (New-Object Text.UTF8Encoding $true)) }
 function Invoke-Adim($ad, [scriptblock]$is) {
@@ -178,13 +260,17 @@ function Start-Ayar {
     if ([Environment]::OSVersion.Version.Build -lt 22621) { $script:ayarlar = @($ayarlar | Where-Object { $_[2] -ne 'TaskbarEndTask' }) }
     # The Start layout is for Windows 11.
     $s = [Environment]::OSVersion.Version.Build
-    if ($s -lt 22000) { $script:ayarlar = @($ayarlar | Where-Object { $_[1] -notlike "$baslat*" -and $_[2] -notin 'Start_TrackDocs', 'Start_IrisRecommendations' }) }
+    if ($s -lt 22000) { $script:ayarlar = @($ayarlar | Where-Object { $_[1] -notlike "$baslat*" -and $_[2] -notin 'TaskbarAl', 'Start_TrackDocs', 'Start_IrisRecommendations' }) }
+    $script:ayarlar = @($ayarlar | Where-Object { $_[1] -ne $(if ($s -lt 22000) { $oge11 } else { $oge10 }) })
     Write-Host 'Yapılacaklar:' -ForegroundColor Cyan
     Write-Host "  - $((($ayarlar | ForEach-Object { $_[0] }) -ne '') -join "`n  - ")"
     Write-Host '  - Ekran, desteklediği en yüksek Hz''e alınır (çözünürlük değişmez)'
+    Write-Host '  - Görev çubuğu hep görünür, kendini gizlemez'
+    $laptop = Test-Laptop
+    if (-not $laptop) { Write-Host '  - Güç planı Nihai Performans olur (daha çok elektrik harcar)'; Write-Host '  - Ekran kendiliğinden kapanmaz, bilgisayar uyumaz' }
     Write-Host '  - Masaüstü yenilenir, açık klasör pencereleri kapanır'
     Write-Host 'Uygulamalara ve dosyalara dokunulmaz. "Ayarlari Geri Al" ile geri alınır.'
-    if ((Get-CimInstance Win32_ComputerSystem).PCSystemType -eq 2) { Write-Host "`nDİKKAT: Bu bir dizüstü. Bu ayarlar masaüstü bilgisayar içindir, dizüstünde yapma. H yazıp çık." -ForegroundColor Yellow }
+    if ($laptop) { Write-Host "`nDİKKAT: Bu bir laptop, yapılması önerilmez. Yaparsan Nihai Performans ve uyku ayarı atlanır, kalan ayarlar yapılır." -ForegroundColor Yellow }
     if (-not (Read-Onay 'Başlansın mı?')) { Write-Host 'Vazgeçildi, hiçbir şey yapılmadı.'; return }
     Write-Host ''
     New-Item -ItemType Directory -Force $veri | Out-Null
@@ -193,11 +279,16 @@ function Start-Ayar {
     $yeni = @($ayarlar | Where-Object { $kayit.id -notcontains "$($_[1])|$($_[2])" } | ForEach-Object { $e = Get-Deger $_[1] $_[2]; $e.id = "$($_[1])|$($_[2])"; [pscustomobject]$e })
     $ekranlar = @(try { Import-Ekran; [EkranHz]::Ekranlar() } catch { $script:sorun++; Write-Host "  [olmadı] Ekran Hz: $($_.Exception.Message)" -ForegroundColor Yellow })
     $yeni += @($ekranlar | Where-Object { $kayit.id -notcontains "EKRAN|$_" } | ForEach-Object { [pscustomobject]@{ id = "EKRAN|$_"; var = $true; tur = 'Hz'; deger = [EkranHz]::Hz($_) } })
+    if (-not $laptop -and $kayit.id -notcontains 'GUC|plan') { $yeni += [pscustomobject]@{ id = 'GUC|plan'; var = $true; tur = 'Guc'; deger = Get-AktifPlan } }
+    if ($kayit.id -notcontains 'CUBUK|gizle' -and $null -ne (Get-Gizle)) { $yeni += [pscustomobject]@{ id = 'CUBUK|gizle'; var = $true; tur = 'Gizle'; deger = Get-Gizle } }
     if ($yeni) { Save-Yedek ([pscustomobject]@{ kayit = $kayit + $yeni }) }
     Invoke-Adim 'Simge dosyası' { New-Item -ItemType Directory -Force (Split-Path $okSimge) | Out-Null; Copy-Item "$PSScriptRoot\bos2.ico" $okSimge -Force }
-    foreach ($a in $ayarlar) { $ad = if ($a[0]) { $a[0] } else { $a[2] }; Invoke-Adim $ad { Set-Deger $a[1] $a[2] $a[3] $a[4] } }
+    foreach ($a in $ayarlar) { $ad = if ($a[0]) { $a[0] } else { $a[2] }; Invoke-Adim $ad { if ($a[1] -in $oge11, $oge10) { Set-Oge $a } else { Set-Deger $a[1] $a[2] $a[3] $a[4] } } }
     foreach ($d in $ekranlar) { Invoke-Adim "Ekran $($d -replace '\D')" { Set-EkranHz $d ([EkranHz]::EnYuksek($d)) } }
+    Invoke-Adim 'Görev çubuğu hep görünür' { Set-Gizle 0 }
+    if (-not $laptop) { Invoke-Adim 'Nihai Performans' { Set-Nihai }; Invoke-Adim 'Ekran kapanmaz, bilgisayar uyumaz' { Set-Uyanik } }
     Update-Masaustu
+    Show-Elle
     Write-Host "`nBİTTİ. Bilgisayarı yeniden başlat." -ForegroundColor Green
     if ($script:sorun) { Write-Host "$($script:sorun) adım olmadı, sarı satırlara bak." -ForegroundColor Yellow }
 }
@@ -217,6 +308,14 @@ function Start-GeriAl {
         $d = $e.id.Substring(6)
         Invoke-Adim "Ekran $($d -replace '\D') geri alındı" { Import-Ekran; if ([EkranHz]::Ekranlar() -notcontains $d) { return 'takılı değil, geçildi' }; Set-EkranHz $d $e.deger }
     }
+    $g = $y.kayit | Where-Object id -eq 'CUBUK|gizle' | Select-Object -First 1
+    if ($g) { Invoke-Adim 'Görev çubuğunun gizlenmesi geri alındı' { Set-Gizle $g.deger } }
+    foreach ($e in @($y.kayit | Where-Object id -like 'SURE|*')) {
+        $null, $plan, $tur = $e.id -split '\|'
+        if ($sureler.ContainsKey($tur) -and @((Get-Planlar).no) -contains $plan) { Invoke-Adim "Uyku ayarı ($tur) geri alındı" { Set-Sure $plan $sureler[$tur] $e.deger } }
+    }
+    $guc = $y.kayit | Where-Object id -eq 'GUC|plan' | Select-Object -First 1
+    if ($guc) { Invoke-Adim 'Güç planı geri alındı' { Restore-Plan $guc.deger } }
     if ($script:sorun) { Write-Host "`n$($script:sorun) adım olmadı. Yedek duruyor, yeniden çalıştırabilirsin." -ForegroundColor Yellow }
     else { Remove-Item $yedekDosya -Force }
     Update-Masaustu
