@@ -1,0 +1,18 @@
+﻿ŞİFRESİZ GİRİŞ
+
+Ne yapar: Bilgisayar açılınca PIN ya da şifre sormaz, doğrudan masaüstüne girer.
+
+NASIL
+1. Formattan sonra Microsoft hesabınla Windows'a gir.
+2. "1 - Sifresiz Giris Ac"a çift tıkla, izin penceresinde Evet de, E yazıp Enter'a bas.
+3. Açılan sayfada PIN'i kaldır, siyah pencerede Enter'a bas.
+4. Kullanıcı Hesapları penceresinde üstteki kutunun işaretini kaldır, Uygula de, şifreni iki kere yaz.
+   Microsoft hesabının ŞİFRESİ: PIN değil, Gmail şifresi değil.
+5. BİTTİ yazınca bilgisayarı yeniden başlat.
+
+BİL
+- Bilgisayarı açan herkes dosyalarına ve açık hesaplarına girebilir.
+- Şifren bu klasörde durmaz, Windows kendi içinde saklar.
+- Microsoft şifreni değiştirirsen otomatik giriş bozulur, yeniden çalıştır.
+- Win + L ile kilitlersen şifre sorar.
+- Servise verirken ya da satarken önce "2 - Geri Al"a çift tıkla.
