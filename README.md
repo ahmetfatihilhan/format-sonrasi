@@ -10,7 +10,7 @@ Düğmeye bas, zip doğrudan iner.
 
 1. Zip'e sağ tıkla, **Tümünü ayıkla** de. Zip'in içinden açma, çalışmaz.
 2. İstediğin düğmeye çift tıkla, Windows sorunca **Evet**'e bas.
-3. 1-4 arası düğmeler önce ne yapacağını yazar, **E** demeden başlamaz. Hepsine basmak zorunda değilsin.
+3. 1-4 ve 6 önce ne yapacağını yazar, **E** demeden başlamaz. Hepsine basmak zorunda değilsin.
 
 ## Düğmeler
 
@@ -18,9 +18,10 @@ Düğmeye bas, zip doğrudan iner.
 |---|---|
 | **1 - Kontrol Et ve Guncelle** | Bilgisayarın durumunu gösterir. Windows'u ve programları günceller. Ekran kartını, işlemciyi ve anakartı tanıyıp sürücüsünü üreticisinden ya da Windows Update'ten alır. Sorup markanın uygulamasını da kurar. |
 | **2 - Oyun Dosyalarini Kur** | Visual C++, .NET ve eski DirectX. "dll eksik" hataları içindir, FPS artırmaz. |
-| **3 - Windows Ayarlari** | **Masaüstü bilgisayar içindir, dizüstünde yapma.** Animasyonları, saydamlığı ve aramada interneti kapatır, ekranı en yüksek Hz'e alır, Windows 11'de Başlat'ı sadeleştirir. |
-| **4 - Ayarlari Geri Al** | 3'ün yaptıklarını eski haline döndürür. |
+| **3 - Windows Ayarlari (laptopa yapilmasi onerilmez)** | **Laptopa yapılması önerilmez.** Animasyonları, saydamlığı, aramada interneti, hava durumu ve haberleri kapatır, koyu temayı açar, ekranı en yüksek Hz'e alır, görev çubuğunda arama kutusunu gösterir. Windows 11'de çubuğu sola alır, Başlat'ı sadeleştirir. Masaüstü bilgisayarda Nihai Performans'ı açar, ekran kapanmaz, bilgisayar uyumaz; laptopta bunları atlar. |
+| **4 - Ayarlari Geri Al** | 3'ün yaptıklarını eski haline döndürür. 6'nın sildiklerini geri getirmez. |
 | **5 - Programlari Kur** | Program seçme sitesini açar ([openwin](https://fsamod.github.io/openwin/), bize ait değil). Kendiliğinden bir şey kurmaz. |
+| **6 - Temizlik** | Hazır gelen gereksiz uygulamaları, Copilot'u, OneDrive'ı ve geçici dosyaları siler. Hepsini ayrı sorar. Uygulamalar Microsoft Store'dan yeniden kurulur, geçici dosyalar geri gelmez. |
 
 İsteğe bağlı iki klasör daha var: **Office Kurulum** (Microsoft'un sunucusundan kurar, lisans içermez, etkinleştirme yapmaz) ve **Sifresiz Giris** (açılışta şifre sormaz, bilgisayarı açan herkes dosyalarına girebilir).
 
@@ -34,7 +35,7 @@ Düğmeye bas, zip doğrudan iner.
 
 ## İçinde ne var?
 
-Zip'in içinde hazır program yok. Programlar Microsoft'tan, üreticilerden ve winget'ten iner. 2 numaranın dosyaları Microsoft'un sitesinden iner, SHA-256 ve Microsoft imzasıyla kontrol edilir. Yapılan her şey [dosyalar/guncelle.ps1](dosyalar/guncelle.ps1) ve [dosyalar/ayar.ps1](dosyalar/ayar.ps1) içinde okunabilir.
+Zip'in içinde hazır program yok. Programlar Microsoft'tan, üreticilerden ve winget'ten iner. 2 numaranın dosyaları Microsoft'un sitesinden iner, SHA-256 ve Microsoft imzasıyla kontrol edilir. Yapılan her şey [dosyalar/guncelle.ps1](dosyalar/guncelle.ps1), [dosyalar/ayar.ps1](dosyalar/ayar.ps1) ve [dosyalar/temizlik.ps1](dosyalar/temizlik.ps1) içinde okunabilir.
 
 ## Bil
 
