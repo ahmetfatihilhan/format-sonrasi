@@ -1,0 +1,40 @@
+﻿FORMAT SONRASI (64 bit Windows 10 ve 11)
+
+ÖNCE: Zip'e sağ tıkla, "Tümünü ayıkla" de. Zip'in içinden çalıştırma.
+1-4 arası düğmeler önce ne yapacağını yazar, E demeden başlamaz. İzin sorusuna Evet de.
+
+1 - Kontrol Et ve Güncelle
+    Bilgisayarın durumunu gösterir. E dersen Windows'u, Windows Update'teki sürücüleri ve programları günceller.
+    Parçalarını tanıyıp sürücüsünü üreticisinden alır: NVIDIA GeForce'u kendisi kurar.
+    AMD'nin kurucusunu açar, Install'a sen basarsın. Intel'in sürücü yardımcısını kurar, eksikleri o gösterir.
+    Anakartı tanır. Ses, internet, Wi-Fi ve Bluetooth'un eksik sürücüsünü Windows Update'te varsa kurar.
+    Yine eksik kalırsa anakartın ya da dizüstünün markasının sürücü sayfasını açar. BIOS'un sürümünü gösterir, güncellemez.
+    ASUS anakart, Lenovo, Dell ve bazı HP'lerde BIOS'un yenisi var mı yazar, diğerlerinde sayfasını gösterir.
+    Ayrıca sorup markanın uygulamasını da kurar: NVIDIA App, MSI Center, MyASUS, Lenovo Vantage, HP, Dell.
+    Armoury Crate ve GIGABYTE Control Center otomatik kurulamaz, onlarda sitesini açar.
+    Formattan sonra bitince yeniden başlat ve bir kez daha çalıştır, ekran kartı ilk seferde tanınmayabilir.
+    İnternete bağlı ol, işini kaydet, dizüstünü şarja tak.
+2 - Oyun Dosyalarını Kur
+    Visual C++, .NET ve eski DirectX. "dll eksik" hataları içindir, FPS artırmaz.
+    Dosyalar pakette yoksa Microsoft'un sitesinden indirir (yaklaşık 290 MB).
+3 - Windows Ayarları (MASAÜSTÜ İÇİN, dizüstünde yapma)
+    Aramada interneti, kısayol oklarını, animasyonları ve saydamlığı kapatır, oyun modunu açar.
+    Windows 11'de görev çubuğuna sağ tıkla "Görevi sonlandır" seçeneğini ekler.
+    Masaüstüne Bu Bilgisayar, kullanıcı klasörü, Geri Dönüşüm Kutusu ve Denetim Masası simgelerini koyar.
+    Ekranı, desteklediği en yüksek Hz'e alır. Çözünürlük değişmez.
+    Windows 11'de Başlat menüsünü sadeleştirir: "En son" ve telefon bölmesi kapanır, son dosyalar gizlenir.
+4 - Ayarları Geri Al
+    3'ün yaptıklarını eski haline döndürür.
+5 - Programları Kur
+    Program seçme sitesini açar. İstediklerini seç, "Copy commands" de, açılan pencereye yapıştır.
+    İnternet ister. Kendiliğinden bir şey kurmaz.
+Office Kurulum (istege bagli) klasörü
+    İstemiyorsan hiç açma. İçindeki OKU BENI'yi oku, lisansın hangi sürüm içinse sadece ona çift tıkla.
+    DİKKAT: Bunlar E/H sormaz, çift tıklayınca hemen başlar.
+    Lisans içermez. Office zaten varsa önce onu kaldır.
+Sifresiz Giris (istege bagli) klasörü
+    Bilgisayar açılırken PIN ya da şifre sormasın istiyorsan. İstemiyorsan hiç açma.
+    DİKKAT: Açarsan bilgisayarı açan herkes dosyalarına girebilir. Önce içindeki OKU BENI'yi oku.
+
+Bitince bilgisayarı yeniden başlat. Hepsine basmak zorunda değilsin.
+Virüs uyarısı çıkarsa çalıştırma, dosyayı gönderene sor. Şirket ya da okul bilgisayarında kullanma.
